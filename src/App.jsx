@@ -1,43 +1,59 @@
-import { Route,HashRouter,Routes } from "react-router-dom"
-import './index.css'; 
-import Landing from "./components/Landing"
-import TournamentRegistration from "./components/TournamentRegistration";
-import ContactUs from "./components/ContactUs";
-import About from "./components/About";
-import Navbar from "./components/Navbar"; // Navbar component
-import Services from "./components/Services";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
+import usePageTransition from "./usePageTransition";
+import Navbar from "./components/Navbar";
+import TabBar from "./components/TabBar";
 import Footer from "./components/Footer";
-import PlayerRegistration from "./components/PlayerRegistration";
+import Landing from "./components/Landing";
+import Tournaments from "./components/Tournaments";
+import TournamentDetails from "./components/TournamentDetails";
 import TournamentForm from "./components/TournamentForm";
 import PlayerForm from "./components/PlayerForm";
-import Leaderboard from "./components/Leaderboard";
 import Matches from "./components/Matches";
+import Leaderboard from "./components/Leaderboard";
+import About from "./components/About";
+import ContactUs from "./components/ContactUs";
+import NotFound from "./components/NotFound";
 
-function App() {
-
+function Pages() {
+  const location = usePageTransition();
   return (
-  
-    <HashRouter>
-    <Navbar/>
-      <Routes>
-        <Route path="/" element={<Landing/>}></Route>
-        <Route path="/tournamentregistration" element={<TournamentRegistration/>}></Route>
-        <Route path="/TournamentForm" element={<TournamentForm/>}></Route>
-        <Route path="/PlayerForm" element={<PlayerForm/>}></Route>
-        <Route path="/PlayerRegistration" element={<PlayerRegistration/>}></Route>
-        <Route path="/contact" element={<ContactUs/>}></Route>
-        <Route path="/about" element={<About/>}></Route>
-        <Route path="/navbar" element={<Navbar/>}></Route>
-        <Route path="/services" element={<Services/>}></Route>
-        <Route path="/Leaderboard" element={<Leaderboard/>}></Route>
-        <Route path="/matches" element={<Matches />} ></Route>
-      </Routes>
-      <Footer/>
-    </HashRouter>
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <main className="flex-1">
+        <Routes location={location}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/tournaments" element={<Tournaments />} />
+          <Route path="/tournaments/:id" element={<TournamentDetails />} />
+          <Route path="/host" element={<TournamentForm />} />
+          <Route path="/playerform" element={<PlayerForm />} />
+          <Route path="/matches" element={<Matches />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<ContactUs />} />
 
+          {/* old links */}
+          <Route path="/playerregistration" element={<Navigate to="/tournaments" replace />} />
+          <Route path="/tournamentregistration" element={<Navigate to="/host" replace />} />
+          <Route path="/tournamentform" element={<Navigate to="/host" replace />} />
+          <Route path="/services" element={<Navigate to="/about" replace />} />
 
-  )
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <Footer />
+      <TabBar />
+      <img src="/images/leather-ball.webp" alt="" width="320" height="321" className="wipe-ball" />
+    </div>
+  );
 }
 
-
-export default App
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <HashRouter>
+        <Pages />
+      </HashRouter>
+    </MotionConfig>
+  );
+}

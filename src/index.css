@@ -1,237 +1,346 @@
-
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-
-
-
-.nav-link {
-  position: relative;
-  display: inline-block;
-  padding-bottom: 8px;
-  color: white;
-  text-decoration: none;
-  transition: color 0.3s ease;
+@layer base {
+  html {
+    font-size: 106.25%; /* easier to read on phones */
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold;
+    text-wrap: balance;
+  }
+  /* Hindi letters have marks above and below, so tight lines would cut them. */
+  html[lang="hi"] :is(h1, h2, h3) {
+    line-height: 1.15 !important;
+  }
+  ::selection {
+    @apply bg-amber text-ink;
+  }
+  :focus-visible {
+    @apply outline outline-[3px] outline-offset-2 outline-leather;
+  }
+  .on-dark :focus-visible {
+    @apply outline-amber;
+  }
 }
 
-.nav-link::after {
-  content: '';
-  position: absolute;
-  width: 0;
-  height: 2px;
-  background-color: white;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  transition: width 0.3s ease;
-} 
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .title {
+    @apply text-4xl font-extrabold uppercase leading-none sm:text-5xl;
+  }
+  .btn {
+    @apply inline-flex min-h-[50px] items-center justify-center gap-2 rounded px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-main {
+    @apply bg-amber text-ink hover:bg-amber-dark;
+  }
+  .btn-red {
+    @apply bg-leather text-white hover:bg-leather-dark;
+  }
+  .btn-line {
+    @apply border-2 border-ink hover:bg-ink hover:text-white;
+  }
+  .btn-whatsapp {
+    @apply bg-[#0b7a3e] text-white hover:bg-[#075c2e];
+  }
+  .chip {
+    @apply inline-flex min-h-[46px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-2 px-4 font-semibold transition-colors;
+  }
+  /* A row to swipe on phones, with room for the focus ring. */
+  .chips {
+    @apply -mx-4 flex gap-2 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0;
+    scrollbar-width: none;
+  }
+  .input {
+    @apply block min-h-[52px] w-full rounded border border-[#8d958f] bg-white px-3 text-ink placeholder:text-soft focus:border-ink;
+  }
+  .link {
+    @apply font-semibold text-leather underline underline-offset-4 hover:text-ink;
+  }
 
-.group:hover .nav-link::after {
-  width: 100%;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
+  /* Stitches of a cricket ball seam, used as a divider. */
+  .seam {
+    height: 15px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='15'%3E%3Cg fill='none' stroke='%23a3211b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 5 7 1M7 14l4-4'/%3E%3Cpath d='M0 7.5h14' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E") repeat-x;
+  }
 }
 
-@keyframes slideIn {
+/* Home page: a ball drops in, bounces and rolls along the seam, and the stitches appear behind it. */
+.roll-ball {
+  left: 82%;
+  animation: roll 2.6s cubic-bezier(0.25, 0.7, 0.35, 1) both;
+}
+.drop-ball {
+  animation: drop 1.7s both;
+}
+.roll-ball img {
+  animation: spin-in 2.6s cubic-bezier(0.25, 0.7, 0.35, 1) both;
+}
+.roll-seam {
+  animation: stitch 2.6s cubic-bezier(0.25, 0.7, 0.35, 1) both;
+  clip-path: inset(0 16% 0 0);
+}
+@keyframes roll {
+  from {
+    left: -5rem;
+  }
+}
+@keyframes spin-in {
+  from {
+    transform: rotate(-900deg);
+  }
+}
+@keyframes stitch {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes drop {
   0% {
-    opacity: 0;
-    transform: translateX(-100%);
+    transform: translateY(-26rem);
+    animation-timing-function: ease-in;
   }
+  30%,
+  62%,
+  84%,
   100% {
-    opacity: 1;
-    transform: translateX(0);
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  46% {
+    transform: translateY(-9rem);
+    animation-timing-function: ease-in;
+  }
+  73% {
+    transform: translateY(-3rem);
+    animation-timing-function: ease-in;
   }
 }
 
-.animate-slide-in {
-  animation: slideIn 1s ease-out forwards;
+/* Tournament posters: a tennis ball bounces and a leather ball swings. */
+@media (hover: hover) {
+  .poster:hover .bounces {
+    animation: bounce-ball 0.9s infinite;
+  }
+  .poster:hover .swings {
+    animation: swing-ball 1.1s ease-in-out;
+  }
 }
-.box {
-min-width: 130px;
-  height: auto;
-  float: left;
-  transition: .5s linear;
-  position: relative;
-  display: block;
-  overflow: hidden;
-  padding: 15px;
-  text-align: center;
-  margin: 0 5px;
-  background: transparent;
-  text-transform: uppercase;
-  font-weight: 700;
+@keyframes bounce-ball {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(-4.5rem) rotate(40deg);
+    animation-timing-function: ease-in;
+  }
 }
-
-.box:before {
-  position: absolute;
-  content: '';
-  left: 0;
-  bottom: 0;
-  height: 4px;
-  width: 100%;
-  border-bottom: 4px solid transparent;
-  border-left: 4px solid transparent;
-  box-sizing: border-box;
-  transform: translateX(100%);
-}
-
-.box:after {
-  position: absolute;
-  content: '';
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  border-top: 2px solid transparent;
-  border-right: 2px solid transparent;
-  box-sizing: border-box;
-  transform: translateX(-100%);
-}
-
-.box:hover,
-.box.active {  
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-}
-
-.box:hover:before,
-.box.active:before {  
-  border-color: #e84141;
-  height: 100%;
-  transform: translateX(0);
-  transition: .3s transform linear, .3s height linear .3s;
-}
-
-.box:hover:after,
-.box.active:after {  
-  border-color: #262626;
-  height: 100%;
-  transform: translateX(0);
-  transition: .3s transform linear, .3s height linear .5s;
-}
-
-button {
-  color: black;
-  text-decoration: none;
-  cursor: pointer;
-  outline: none;
-  border: none;
-  background: transparent;
-}
-.ball-type-button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10px;
-  margin: 0 10px;
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.ball-type-button:hover {
-  transform: scale(1.05);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-}
-
-.ball-type-button.active {
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-  transform: scale(1.1);
-}
-
-.ball-image {
-  width: 80px; 
-  height: 80px;
-  object-fit: cover;
-}
-
-span {
-  font-weight: bold;
-  text-transform: uppercase;
-  margin-top: 5px;
-}
-.match-style-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100px;
-  height: 100px;
-  margin: 10px;
-  padding: 10px;
-  background-color: #f0f0f0;
-  border: 2px solid transparent;
-  cursor: pointer;
-  text-transform: uppercase;
-  font-weight: 600;
-  font-size: 18px;
-  border-radius: 50%; 
-  transition: background-color 0.3s ease, transform 0.3s ease;
-}
-
-.match-style-button:hover {
-  background-color: #100808d8;
-  transform: scale(1.05);
-}
-
-.match-style-button.active {
-  background-color:black;
-  border-color: grey;
-  transform: scale(1.1);
-}
-.ball-type-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100px;
-  height: 100px;
-  margin: 10px;
-  padding: 10px;
-  background-color: black;
-  border: 2px solid transparent;
-  cursor: pointer;
-  border-radius: 50%; /* Circular button */
-  transition: background-color 0.3s ease, transform 0.3s ease;
-}
-
-.ball-type-button img {
-  width: 60px;  
-  height: 60px;
-  border-radius: 50%;
-}
-
-.ball-type-button:hover {
-  background-color:#ccc;
-  transform: scale(1.05);
-}
-
-.ball-type-button.active {
-  background-color: #ccc;
-  border-color: #262626
-}
-
-.container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
-@media (max-width: 768px) {
-  .container {
-    flex-direction: column;
+@keyframes swing-ball {
+  40% {
+    transform: translate(-1.8rem, -1.4rem) rotate(-200deg);
+  }
+  to {
+    transform: rotate(-360deg);
   }
 }
 
-.container {
-  width: 100%; /* Use percentage */
-  padding: 1em; /* Use em/rem */
+/* The umpire */
+.umpire-arm {
+  transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.umpire-wave {
+  animation: wave 0.5s ease-in-out 4 alternate;
+}
+@keyframes wave {
+  from {
+    transform: rotate(-60deg);
+  }
+  to {
+    transform: rotate(-115deg);
+  }
 }
 
-img, video {
-  max-width: 100%;
-  height: auto;
+/* Stumps, once the ball gets through */
+.stumps-hit .stump {
+  animation: knocked 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2) forwards;
+}
+.stumps-hit .stump:nth-child(1) {
+  --lean: -24deg;
+}
+.stumps-hit .stump:nth-child(2) {
+  --lean: -9deg;
+}
+.stumps-hit .stump:nth-child(3) {
+  --lean: 14deg;
+}
+.stumps-hit .bail {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fly 0.9s cubic-bezier(0.2, 0.7, 0.6, 1) forwards;
+}
+.stumps-hit .bail:nth-child(1) {
+  --x: -34px;
+}
+.stumps-hit .bail:nth-child(2) {
+  --x: 30px;
+}
+@keyframes knocked {
+  to {
+    transform: rotate(var(--lean));
+  }
+}
+@keyframes fly {
+  45% {
+    transform: translate(calc(var(--x) * 0.6), -36px) rotate(300deg);
+  }
+  to {
+    transform: translate(var(--x), 68px) rotate(540deg);
+  }
 }
 
+.game-call {
+  -webkit-text-stroke: 8px #fff;
+  paint-order: stroke fill;
+  animation: call 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes call {
+  from {
+    transform: scale(0.3) rotate(-8deg);
+    opacity: 0;
+  }
+}
 
+.plate {
+  animation: flip 0.35s ease-out both;
+}
+@keyframes flip {
+  from {
+    transform: perspective(200px) rotateX(-90deg);
+  }
+}
+
+.step-in {
+  animation: step-in 0.3s ease-out both;
+}
+@keyframes step-in {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}
+.card-in {
+  animation: card-in 0.7s cubic-bezier(0.2, 1.1, 0.4, 1) both;
+}
+@keyframes card-in {
+  from {
+    transform: translateY(5rem) rotate(9deg);
+    opacity: 0;
+  }
+}
+
+/* Page changes, see usePageTransition.js */
+.site-header {
+  view-transition-name: header;
+}
+.site-tabs {
+  view-transition-name: tabs;
+}
+.page-ball {
+  view-transition-name: ball;
+}
+.wipe-ball {
+  position: fixed;
+  left: -8rem;
+  top: 45vh;
+  width: 7rem;
+  view-transition-name: wipe-ball;
+}
+::view-transition-group(header),
+::view-transition-group(tabs) {
+  z-index: 2;
+}
+[data-change="wipe"] {
+  &::view-transition-old(root) {
+    animation: none;
+  }
+  &::view-transition-new(root) {
+    animation: wipe 0.55s linear both;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-group(wipe-ball) {
+    animation: wipe-ball 0.55s linear both;
+    z-index: 1;
+  }
+  &::view-transition-old(wipe-ball) {
+    display: none;
+  }
+  &::view-transition-new(wipe-ball) {
+    animation: wipe-spin 0.55s linear both;
+  }
+}
+[data-change="ball"] {
+  &::view-transition-group(ball) {
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.3, 1.1, 0.5, 1);
+    z-index: 1;
+  }
+  &::view-transition-old(ball) {
+    display: none;
+  }
+  &::view-transition-new(ball) {
+    animation: ball-spin 0.6s cubic-bezier(0.3, 0.8, 0.4, 1) both;
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes wipe-ball {
+  from {
+    transform: translate(-3.5rem, 45vh);
+  }
+  to {
+    transform: translate(calc(100vw - 3.5rem), 45vh);
+  }
+}
+@keyframes wipe-spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(720deg);
+  }
+}
+@keyframes ball-spin {
+  from {
+    transform: rotate(-360deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

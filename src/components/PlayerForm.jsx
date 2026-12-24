@@ -1,216 +1,153 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
+import useTournaments from "../useTournaments";
+import { sampleTournaments } from "../data/mockData";
+import { useLang } from "../i18n";
+import { whatsappLink } from "../share";
+import { saveEntry } from "../storage";
+import Choice from "./Choice";
+import Field from "./Field";
+import FormErrors from "./FormErrors";
+import PlayerCard from "./PlayerCard";
+import RoleIcon from "./RoleIcon";
+import Umpire from "./Umpire";
+
+const empty = { fullName: "", phoneNumber: "", role: "Batter", teamName: "", jerseyNumber: "", jerseySize: "M" };
+const roles = ["Batter", "Bowler", "All-rounder", "Keeper"];
+
+function validate(form) {
+  const errors = {};
+  if (!form.fullName.trim()) errors.fullName = "Enter your name";
+  if (!/^[6-9]\d{9}$/.test(form.phoneNumber)) errors.phoneNumber = "Enter a 10 digit mobile number";
+  if (!/^\d{0,3}$/.test(form.jerseyNumber)) errors.jerseyNumber = "Use a number from 0 to 999";
+  return errors;
+}
 
 export default function PlayerForm() {
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    teamName: '',
-    phoneNumber: '',
-    jerseySize: '',
-    profilePicture: null,
-  });
+  const { t } = useLang();
+  const [params] = useSearchParams();
+  const id = params.get("tournament");
+  const { tournaments } = useTournaments();
+  const tournament = tournaments.find((item) => item.id === id) || sampleTournaments.find((item) => item.id === id);
 
+  const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
-  const [submissionMessage, setSubmissionMessage] = useState(null);
-  const [formVisible, setFormVisible] = useState(true); // State to control form visibility
+  const [photo, setPhoto] = useState(null);
+  const [saved, setSaved] = useState(null); // null, "yes" or "no"
+
+  useEffect(() => () => photo && URL.revokeObjectURL(photo), [photo]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    setErrors(prevErrors => ({ ...prevErrors, [name]: undefined })); // Clear error on change
+    setForm((f) => ({ ...f, [name]: value }));
+    setErrors((errs) => ({ ...errs, [name]: undefined }));
   };
 
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      setFormData((prev) => ({ ...prev, profilePicture: e.target.files[0] }));
-      setErrors(prevErrors => ({ ...prevErrors, profilePicture: undefined }));
-    }
+  const handlePhoto = (e) => {
+    const file = e.target.files[0];
+    const ok = file?.type.startsWith("image/");
+    setErrors((errs) => ({ ...errs, photo: file && !ok ? "Choose an image file" : undefined }));
+    setPhoto(ok ? URL.createObjectURL(file) : null);
   };
 
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = 'Full Name is required';
+  const submit = (e) => {
+    e.preventDefault();
+    const found = validate(form);
+    setErrors(found);
+    const first = Object.keys(empty).find((key) => found[key]);
+    if (first) {
+      const input = document.getElementById(first);
+      input.closest("details")?.setAttribute("open", "");
+      return input.focus();
     }
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
-      newErrors.email = 'Invalid email format';
-    }
-    if (!formData.phoneNumber.trim()) {
-      newErrors.phoneNumber = 'Phone Number is required';
-    } else if (!/^[0-9]{10}$/.test(formData.phoneNumber)) {  //basic 10 digit phone number check
-      newErrors.phoneNumber = 'Invalid phone number';
-    }
-    if (!formData.jerseySize) {
-      newErrors.jerseySize = 'Jersey Size is required';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    // TODO: send this to the backend once it has an endpoint for players
+    const ok = saveEntry({ ...form, fullName: form.fullName.trim(), tournamentId: tournament?.id ?? null });
+    setSaved(ok ? "yes" : "no");
+    window.scrollTo(0, 0);
   };
 
-  const submitForm = () => {
-    if (validateForm()) {
-      console.log('Player form submitted', formData);
-      setSubmissionMessage('All the best!'); // added message
-      setFormVisible(false); // Hide the form
-      // TODO: Add backend call
-      setTimeout(() => {
-        setFormData({
-          fullName: '',
-          email: '',
-          teamName: '',
-          phoneNumber: '',
-          jerseySize: '',
-          profilePicture: null,
-        });
-        setFormVisible(true);
-        setSubmissionMessage(null);
-      }, 6000);
+  const card = <PlayerCard name={form.fullName} role={form.role} number={form.jerseyNumber} team={form.teamName} tournament={tournament?.name} photo={photo} canSave={Boolean(saved)} />;
 
-    }
-  };
+  if (saved) {
+    const message = [
+      tournament ? t("Hello, I want to play in {name}.", { name: tournament.name }) : t("Hello, I am looking for a team."),
+      `${t("Name")}: ${form.fullName.trim()}`,
+      `${t("I am a")}: ${t(form.role)}`,
+      `${t("Mobile")}: ${form.phoneNumber}`,
+      form.teamName.trim() ? `${t("Team")}: ${form.teamName.trim()}` : t("I need a team."),
+      `${t("Jersey size")}: ${form.jerseySize}`,
+    ].join("\n");
+    return (
+      <div className="wrap grid items-center gap-10 py-8 md:grid-cols-[1fr_22rem]">
+        <div>
+          <div className="on-dark overflow-hidden rounded-lg bg-board text-white">
+            <div className="flex items-end gap-4 px-5 pt-5">
+              <Umpire signal="six" className="h-36" />
+              <h1 className="title pb-6">{t("Good luck, {name}!", { name: form.fullName.trim().split(/\s+/)[0] })}</h1>
+            </div>
+          </div>
+          <p className="mt-5 text-xl font-semibold">{t("One last step: send your entry to the organiser.")}</p>
+          <a href={whatsappLink(message, tournament?.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-4 !min-h-[60px] w-full text-xl sm:w-auto">
+            <MessageCircle size={24} aria-hidden="true" />
+            {t("Send on WhatsApp")}
+          </a>
+          <p className="mt-3 text-soft">
+            {tournament?.whatsapp ? t("The message is ready. Just press send.") : t("The message is ready. Pick the organiser or your team group.")} {saved === "no" && t("This browser could not save your entry.")}
+          </p>
+          <Link to="/tournaments" className="link mt-5 inline-block py-1">
+            {t("Back to tournaments")}
+          </Link>
+        </div>
+        {card}
+      </div>
+    );
+  }
+
+  const text = (name, label, props = {}, hint) => (
+    <Field label={t(label)} id={name} error={errors[name] && t(errors[name])} hint={hint && t(hint)}>
+      <input value={form[name]} onChange={handleChange} {...props} />
+    </Field>
+  );
 
   return (
-    <div className="bg-register min-h-screen w-full bg-cover bg-center overflow-hidden flex items-center justify-center">
-      <AnimatePresence>
-        {formVisible ? (
-          <motion.div
-            key="form"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -30 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="max-w-md mx-auto bg-white/80 backdrop-blur-sm shadow-lg rounded-xl p-8 space-y-8"
-          >
-            <h1 className="text-3xl font-extrabold text-center mb-8 text-gray-800">
-              Player <span className="text-yellow-500">Registration</span>
-            </h1>
+    <div className="wrap grid gap-10 py-10 md:grid-cols-[1fr_22rem]">
+      <form onSubmit={submit} noValidate className="space-y-6">
+        <div>
+          <h1 className="title">{t("I want to play")}</h1>
+          <p className="mt-2 text-lg text-soft">
+            {tournament ? (
+              <strong className="text-ink">
+                {tournament.name}, {tournament.city}
+              </strong>
+            ) : (
+              <Link to="/tournaments" className="link">
+                {t("Choose a tournament first, or just make your card.")}
+              </Link>
+            )}
+          </p>
+        </div>
+        {text("fullName", "Your name", { autoComplete: "name", maxLength: 40 })}
+        {text("phoneNumber", "Mobile number", { type: "tel", inputMode: "numeric", autoComplete: "tel-national", maxLength: 10 })}
+        <Choice label={t("I am a")} name="role" value={form.role} onChange={handleChange} options={roles.map((role) => ({ value: role, label: t(role), icon: <RoleIcon role={role} /> }))} />
 
-            <div className="space-y-4 text-black">
-              <div>
-                <label htmlFor="fullName" className="block text-lg font-medium text-zinc-700 dark:text-black">Full Name</label>
-                <input
-                  type="text"
-                  id="fullName"
-                  name="fullName"
-                  value={formData.fullName}
-                  onChange={handleChange}
-                  placeholder="Enter your full name"
-                  className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-white text-black ${errors.fullName ? "border-red-500 focus:ring-red-500" : "border-gray-300 dark:border-zinc-700"}`}
-                />
-                {errors.fullName && <p className="text-red-500 text-sm mt-1">{errors.fullName}</p>}
-              </div>
-
-              <div>
-                <label htmlFor="email" className="block text-lg font-medium text-zinc-700 dark:text-black">Email Address</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Enter your email"
-                  className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-white text-black ${errors.email ? "border-red-500 focus:ring-red-500" : "border-gray-300 dark:border-zinc-700"}`}
-                />
-                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
-              </div>
-
-              <div>
-                <label htmlFor="teamName" className="block text-lg font-medium text-zinc-700 dark:text-black">Team Name (Optional)</label>
-                <input
-                  type="text"
-                  id="teamName"
-                  name="teamName"
-                  value={formData.teamName}
-                  onChange={handleChange}
-                  placeholder="Enter your team's name"
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-white text-white dark:text-black"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="phoneNumber" className="block text-lg font-medium text-zinc-700 dark:text-black">Phone Number</label>
-                <input
-                  type="tel"
-                  id="phoneNumber"
-                  name="phoneNumber"
-                  value={formData.phoneNumber}
-                  onChange={handleChange}
-                  placeholder="Enter your phone number"
-                  className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-white text-black ${errors.phoneNumber ? "border-red-500 focus:ring-red-500" : "border-gray-300 dark:border-zinc-700"}`}
-                />
-                {errors.phoneNumber && <p className="text-red-500 text-sm mt-1">{errors.phoneNumber}</p>}
-              </div>
-
-              <div>
-                <label htmlFor="jerseySize" className="block text-lg font-medium text-zinc-700 dark:text-black">Jersey Size</label>
-                <select
-                  id="jerseySize"
-                  name="jerseySize"
-                  value={formData.jerseySize}
-                  onChange={handleChange}
-                  className={`w-full appearance-none px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-white text-black ${errors.jerseySize ? "border-red-500 focus:ring-red-500" : "border-gray-300 dark:border-zinc-700"}`}
-                >
-                  <option value="">Select Jersey Size</option>
-                  <option value="S">Small</option>
-                  <option value="M">Medium</option>
-                  <option value="L">Large</option>
-                  <option value="XL">XL</option>
-                </select>
-                {errors.jerseySize && <p className="text-red-500 text-sm mt-1">{errors.jerseySize}</p>}
-              </div>
-
-              <div>
-                <label htmlFor="profilePicture" className="block text-lg font-medium text-zinc-700 dark:text-black">Profile Picture (Optional)</label>
-                <input
-                  type="file"
-                  id="profilePicture"
-                  onChange={handleFileChange}
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-white text-white dark:text-black"
-                />
-                {formData.profilePicture && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3 }}
-                    className="mt-4 flex justify-center"
-                  >
-                    <img
-                      src={URL.createObjectURL(formData.profilePicture)}
-                      alt="Profile Preview"
-                      className="w-24 h-24 object-cover rounded-full border-2 border-yellow-500 shadow-sm"
-                    />
-                  </motion.div>
-                )}
-              </div>
-            </div>
-
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={submitForm}
-              className="w-full bg-yellow-600 hover:bg-yellow-700 focus:bg-yellow-700 transition text-black font-semibold py-3 rounded-md shadow-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2"
-            >
-              Register Now
-            </motion.button>
-          </motion.div>
-        ) : (
-          submissionMessage && (
-            <motion.div
-              key="message"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="max-w-md mx-auto bg-white/80 backdrop-blur-sm shadow-lg rounded-xl p-8 text-center"
-            >
-              <p className="text-yellow-500 text-2xl">{submissionMessage}</p>
-            </motion.div>
-          )
-        )}
-      </AnimatePresence>
+        <details className="rounded border-2 border-line px-4">
+          <summary className="cursor-pointer py-3.5 font-semibold">{t("Add photo, number and team (optional)")}</summary>
+          <div className="space-y-5 pb-5 pt-1">
+            <Field label={t("Photo")} id="photo" error={errors.photo && t(errors.photo)} hint={t("It stays on this phone.")}>
+              <input type="file" accept="image/*" onChange={handlePhoto} className="py-2.5" />
+            </Field>
+            {text("jerseyNumber", "Jersey number", { inputMode: "numeric", maxLength: 3 })}
+            {text("teamName", "Team", { maxLength: 30 }, "Leave empty if you need a team")}
+            <Choice label={t("Jersey size")} name="jerseySize" value={form.jerseySize} onChange={handleChange} className="grid-cols-4" options={["S", "M", "L", "XL"].map((size) => ({ value: size, label: size }))} />
+          </div>
+        </details>
+        <FormErrors errors={errors} />
+        <button type="submit" className="btn btn-main !min-h-[60px] w-full text-xl">
+          {t("Done")}
+        </button>
+      </form>
+      <div>{card}</div>
     </div>
   );
 }

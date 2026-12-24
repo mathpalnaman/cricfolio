@@ -1,37 +1,47 @@
-# CricFolio 🏏
+# CricFolio
 
-**CricFolio** is a web platform designed for cricket fans, players, and tournament organizers. It offers features such as tournament registration, match schedules, trending events, and a seamless user experience with a responsive design.
+Find a local cricket tournament and register to play, or host your own.
 
-## 🚀 Project Overview
+Live: https://cricket-gules.vercel.app
 
-CricFolio provides users with:
+## What it does
 
-- **Tournament Registration**: Users can register for upcoming tournaments and matches.
-- **Trending Matches**: Scrollable section displaying upcoming and trending matches.
-- **Contact Us**: Easily reach out to organizers via the contact form.
-- **Services**: Learn more about the services we provide.
-- **Responsive Navbar**: Always-visible navbar for easy navigation across the site.
-  
-## 🎯 Features 
+- **Play**: tap your city, pick a tournament, and send your entry to the organiser on WhatsApp
+- **Host**: list a tournament in four short steps
+- **Player card**: add a name, number and photo, and share the card as a picture
+- **Matches and rankings**: fixtures, results, and who has the most runs, sixes and wickets
+- **One over**: a six ball game, also shown while the server wakes up
+- Works in English and Hindi, and is made for phones first
 
-- **Landing Page**: Background video with dynamic content.
-- **Tournament Registration**: Detailed form with validation and step-based navigation.
-- **Trending Matches**: Infinite scrolling for viewing match cards.
-- **Responsive Design**: Optimized for mobile and desktop viewing.
+## What is real and what is not
 
-## 🛠️ Tech Stack
+- Tournaments and contact messages use the backend. If it is asleep or down, the site shows sample tournaments and says so.
+- A tournament hosted while the backend is down is saved in your browser only.
+- Player entries go through WhatsApp and are kept in your browser. The backend has no endpoint for them yet.
+- The organiser's number is sent as the last line of the rules, because the backend has no column for it (see `src/api.js`).
+- Matches and rankings are sample data in `src/data/mockData.js`.
 
-- **Frontend**: React.js, Tailwind CSS
-- **Animations**: Framer Motion
-- **Routing**: React Router
-- **Version Control**: Git, GitHub
-- **Backend**: POSTgreSQL, FASTAPIs
+## Good to know
 
-## 📂 Folder Structure
+- Text: the English line in the code is the key, and `src/hi.js` has the Hindi. A test fails if a line has no Hindi.
+- Page changes use the browser's View Transitions (`src/usePageTransition.js`). Older browsers just change the page.
+- Animations are off for people who turned them off on their device.
 
+## Run it
 
+```
+npm install
+npm run dev
+```
 
-Currently, two official plugins are available:
+The backend is a separate repo, [backend-for-cricfolio](https://github.com/mathpalnaman/backend-for-cricfolio) (FastAPI and PostgreSQL). `npm run dev` forwards `/api` to `http://127.0.0.1:8000`. To use another server, set `VITE_API_URL` in `.env.local`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+`npm test` runs the tests and `npm run lint` checks the code.
+
+## Built with
+
+React, Vite, Tailwind CSS, React Router and Framer Motion.
+
+## Team
+
+[mathpalnaman](https://github.com/mathpalnaman), [mukul-96](https://github.com/mukul-96), Aarti Mehra and shivam5111.
