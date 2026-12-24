@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { ChevronRight, MapPin } from "lucide-react";
 import useTournaments from "../useTournaments";
-import { fixtures, smallTownStories } from "../data/mockData";
+import { smallTownStories } from "../data/mockData";
 import { toISO } from "../dates";
 import { useLang } from "../i18n";
+import { useMatches, useRankings } from "../useServer";
 import TournamentCard from "./TournamentCard";
 import MatchRow from "./MatchRow";
 import OverGame from "./OverGame";
@@ -24,6 +25,9 @@ function SectionHead({ title, to, link }) {
 export default function Landing() {
   const { t } = useLang();
   const { tournaments, status } = useTournaments();
+  const matches = useMatches();
+  const upNext = matches.coming.length ? matches.coming : matches.played;
+  const runs = useRankings("runs");
   const open = tournaments.filter((item) => item.end >= toISO(new Date()));
   const cities = [...new Set(open.map((item) => item.city))].slice(0, 6);
 
@@ -98,19 +102,19 @@ export default function Landing() {
 
       <section className="wrap grid gap-x-14 gap-y-12 py-14 lg:grid-cols-2">
         <div>
-          <SectionHead title={t("Coming up")} to="/matches" link={t("All matches")} />
-          <p className="mb-4 text-soft">{t("Sample matches, until real ones are connected.")}</p>
+          <SectionHead title={matches.coming.length ? t("Coming up") : t("Results")} to="/matches" link={t("All matches")} />
+          {matches.sample && <p className="mb-4 text-soft">{t("Sample matches, until organisers add real ones.")}</p>}
           <ul className="border-b border-line [&>li]:md:grid-cols-[4rem_1fr] [&>li>div:last-child]:md:col-start-2 [&>li>div:last-child]:md:text-left">
-            {fixtures.slice(0, 2).map((match) => (
+            {upNext.slice(0, 2).map((match) => (
               <MatchRow key={match.id} match={match} />
             ))}
           </ul>
         </div>
         <div>
           <SectionHead title={t("Most runs")} to="/leaderboard" link={t("All rankings")} />
-          <p className="mb-4 text-soft">{t("Made-up players and numbers for now, to show how it works.")}</p>
+          {runs.sample && <p className="mb-4 text-soft">{t("Made-up players and numbers for now, to show how it works.")}</p>}
           <div className="on-dark rounded-lg bg-board p-3 text-white">
-            <Rankings limit={4} />
+            <Rankings players={runs.players.slice(0, 4)} />
           </div>
         </div>
       </section>

@@ -7,6 +7,7 @@ import Footer from "./components/Footer";
 import Landing from "./components/Landing";
 import Tournaments from "./components/Tournaments";
 import TournamentDetails from "./components/TournamentDetails";
+import Manage from "./components/Manage";
 import TournamentForm from "./components/TournamentForm";
 import PlayerForm from "./components/PlayerForm";
 import Matches from "./components/Matches";
@@ -25,6 +26,7 @@ function Pages() {
           <Route path="/" element={<Landing />} />
           <Route path="/tournaments" element={<Tournaments />} />
           <Route path="/tournaments/:id" element={<TournamentDetails />} />
+          <Route path="/tournaments/:id/manage" element={<Manage />} />
           <Route path="/host" element={<TournamentForm />} />
           <Route path="/playerform" element={<PlayerForm />} />
           <Route path="/matches" element={<Matches />} />

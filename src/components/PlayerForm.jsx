@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
+import { enterTournament } from "../api";
 import useTournaments from "../useTournaments";
 import { sampleTournaments } from "../data/mockData";
 import { useLang } from "../i18n";
@@ -15,6 +16,9 @@ import Umpire from "./Umpire";
 
 const empty = { fullName: "", phoneNumber: "", role: "Batter", teamName: "", jerseyNumber: "", jerseySize: "M" };
 const roles = ["Batter", "Bowler", "All-rounder", "Keeper"];
+
+// The backend's answer for tournaments older than the entry list. WhatsApp still works for them.
+const WHATSAPP_ONLY = "This organiser takes entries on WhatsApp only.";
 
 function validate(form) {
   const errors = {};
@@ -34,14 +38,18 @@ export default function PlayerForm() {
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
   const [photo, setPhoto] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false); // the server has it
   const [saved, setSaved] = useState(null); // null, "yes" or "no"
+
+  const real = /^\d+$/.test(tournament?.id); // not a sample, and not only on this phone
 
   useEffect(() => () => photo && URL.revokeObjectURL(photo), [photo]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
-    setErrors((errs) => ({ ...errs, [name]: undefined }));
+    setErrors((errs) => ({ ...errs, [name]: undefined, submit: undefined }));
   };
 
   const handlePhoto = (e) => {
@@ -51,7 +59,7 @@ export default function PlayerForm() {
     setPhoto(ok ? URL.createObjectURL(file) : null);
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const found = validate(form);
     setErrors(found);
@@ -61,7 +69,17 @@ export default function PlayerForm() {
       input.closest("details")?.setAttribute("open", "");
       return input.focus();
     }
-    // TODO: send this to the backend once it has an endpoint for players
+    if (real) {
+      setSending(true);
+      try {
+        await enterTournament(tournament.id, form);
+        setSent(true);
+      } catch (error) {
+        if (!error.offline && error.message !== WHATSAPP_ONLY) return setErrors({ submit: t(error.message) });
+      } finally {
+        setSending(false);
+      }
+    }
     const ok = saveEntry({ ...form, fullName: form.fullName.trim(), tournamentId: tournament?.id ?? null });
     setSaved(ok ? "yes" : "no");
     window.scrollTo(0, 0);
@@ -87,7 +105,7 @@ export default function PlayerForm() {
               <h1 className="title pb-6">{t("Good luck, {name}!", { name: form.fullName.trim().split(/\s+/)[0] })}</h1>
             </div>
           </div>
-          <p className="mt-5 text-xl font-semibold">{t("One last step: send your entry to the organiser.")}</p>
+          <p className="mt-5 text-xl font-semibold">{sent ? t("The organiser has your entry. You can also say hello on WhatsApp.") : t("One last step: send your entry to the organiser.")}</p>
           <a href={whatsappLink(message, tournament?.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-4 !min-h-[60px] w-full text-xl sm:w-auto">
             <MessageCircle size={24} aria-hidden="true" />
             {t("Send on WhatsApp")}
@@ -128,7 +146,7 @@ export default function PlayerForm() {
           </p>
         </div>
         {text("fullName", "Your name", { autoComplete: "name", maxLength: 40 })}
-        {text("phoneNumber", "Mobile number", { type: "tel", inputMode: "numeric", autoComplete: "tel-national", maxLength: 10 })}
+        {text("phoneNumber", "Mobile number", { type: "tel", inputMode: "numeric", autoComplete: "tel-national", maxLength: 10 }, real && "Only the organiser can see it.")}
         <Choice label={t("I am a")} name="role" value={form.role} onChange={handleChange} options={roles.map((role) => ({ value: role, label: t(role), icon: <RoleIcon role={role} /> }))} />
 
         <details className="rounded border-2 border-line px-4">
@@ -143,8 +161,8 @@ export default function PlayerForm() {
           </div>
         </details>
         <FormErrors errors={errors} />
-        <button type="submit" className="btn btn-main !min-h-[60px] w-full text-xl">
-          {t("Done")}
+        <button type="submit" disabled={sending} className="btn btn-main !min-h-[60px] w-full text-xl">
+          {sending ? t("Sending, this can take half a minute") : t("Done")}
         </button>
       </form>
       <div>{card}</div>

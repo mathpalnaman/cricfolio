@@ -17,6 +17,8 @@ export function weekend(weeks, day = "sat", from = new Date()) {
 export const dayName = (iso) => format(iso, { weekday: "short" });
 export const dayNumber = (iso) => parse(iso).getDate();
 export const monthName = (iso) => format(iso, { month: "short" });
+/** "14:30" to "2:30 pm" */
+export const clock = (time) => new Date(`2000-01-01T${time}`).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
 export const longDate = (iso) => format(iso, { weekday: "long", day: "numeric", month: "long" });
 
 export const dateRange = (start, end) => new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short" }).formatRange(parse(start), parse(end));

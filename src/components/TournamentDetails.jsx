@@ -5,8 +5,11 @@ import { formats, sampleTournaments } from "../data/mockData";
 import { dateRange, longDate, startsIn, toISO } from "../dates";
 import { useLang } from "../i18n";
 import { whatsappLink } from "../share";
-import { savedEntries } from "../storage";
+import { savedEntries, savedKey } from "../storage";
+import { useMatches } from "../useServer";
 import BallImage from "./BallImage";
+import KeepLink from "./KeepLink";
+import MatchRow from "./MatchRow";
 import NotFound from "./NotFound";
 import OverGame from "./OverGame";
 import Umpire from "./Umpire";
@@ -18,6 +21,8 @@ export default function TournamentDetails() {
   const { tournaments, status } = useTournaments();
   // A sample someone is reading must not vanish when the real list arrives.
   const t = tournaments.find((item) => item.id === id) || sampleTournaments.find((item) => item.id === id);
+
+  const matches = useMatches(id);
 
   if (!t && status === "loading") {
     return (
@@ -40,6 +45,7 @@ export default function TournamentDetails() {
   const onlyHere = t.id.startsWith("mine-");
   const place = t.city === t.state ? t.city : `${t.city}, ${say(t.state)}`;
   const entered = savedEntries().filter((entry) => entry.tournamentId === t.id);
+  const key = state?.key || savedKey(t.id);
   const invite = `${t.name}\n${dateRange(t.start, t.end)}\n${t.venue}, ${t.city}\n${window.location.href}`;
   const facts = [
     ["Starts", longDate(t.start)],
@@ -50,6 +56,7 @@ export default function TournamentDetails() {
     ["Match", say(formats[t.format] ?? t.format)],
     ["Who can play", say(t.category === "Open" ? "Open to everyone" : t.category)],
     ["Organiser", t.organizer],
+    ...(t.entries ? [["Entries", t.entries]] : []),
   ];
 
   return (
@@ -85,6 +92,7 @@ export default function TournamentDetails() {
 
       <div className="wrap grid gap-10 py-10 lg:grid-cols-[1fr_21rem]">
         <aside className="space-y-3 self-start lg:order-2">
+          {key && <KeepLink id={t.id} manageKey={key} name={t.name} />}
           {over ? (
             <>
               <p className="font-display text-3xl font-bold">{say("This one is over")}</p>
@@ -127,6 +135,16 @@ export default function TournamentDetails() {
             <>
               <h2 className="mb-2 mt-9 text-3xl">{say("Rules from the organiser")}</h2>
               <p className="max-w-prose whitespace-pre-line text-lg">{t.guidelines}</p>
+            </>
+          )}
+          {!matches.sample && (
+            <>
+              <h2 className="mb-3 mt-9 text-3xl">{say("Matches")}</h2>
+              <ul className="border-b border-line [&>li]:md:grid-cols-[4rem_1fr] [&>li>div:last-child]:md:col-start-2 [&>li>div:last-child]:md:text-left">
+                {[...matches.coming, ...matches.played].map((match) => (
+                  <MatchRow key={match.id} match={match} />
+                ))}
+              </ul>
             </>
           )}
         </div>

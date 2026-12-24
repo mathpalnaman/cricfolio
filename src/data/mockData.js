@@ -3,12 +3,12 @@ import { weekend } from "../dates";
 // Everything here is made up, apart from the player stories at the bottom.
 
 export const teams = {
-  phantoms: { name: "Phantoms", color: "#2b2d6b", second: "#d9dcf5", pattern: "halves" },
-  vipers: { name: "Vipers", color: "#1f6b3a", second: "#c8e36a", pattern: "stripes" },
-  titans: { name: "Titans", color: "#12507b", second: "#ffffff", pattern: "hoops" },
-  phoenix: { name: "Phoenix", color: "#c8401a", second: "#ffd166", pattern: "sash" },
-  strikers: { name: "Strikers", color: "#6b1f3f", second: "#f2b5c4", pattern: "halves" },
-  warriors: { name: "Warriors", color: "#1f2328", second: "#f9b200", pattern: "hoops" },
+  Phantoms: { color: "#2b2d6b", second: "#d9dcf5", pattern: "halves" },
+  Vipers: { color: "#1f6b3a", second: "#c8e36a", pattern: "stripes" },
+  Titans: { color: "#12507b", second: "#ffffff", pattern: "hoops" },
+  Phoenix: { color: "#c8401a", second: "#ffd166", pattern: "sash" },
+  Strikers: { color: "#6b1f3f", second: "#f2b5c4", pattern: "halves" },
+  Warriors: { color: "#1f2328", second: "#f9b200", pattern: "hoops" },
 };
 
 export const formats = {
@@ -106,35 +106,35 @@ export const sampleTournaments = [
 ];
 
 export const fixtures = [
-  { id: 1, home: "phantoms", away: "vipers", date: weekend(0), time: "8:00 am", venue: "Knowledge Park Ground 2" },
-  { id: 2, home: "titans", away: "phoenix", date: weekend(0), time: "12:30 pm", venue: "Knowledge Park Ground 2" },
-  { id: 3, home: "strikers", away: "warriors", date: weekend(0, "sun"), time: "8:00 am", venue: "Yamuna Ground, Pitch A" },
-  { id: 4, home: "vipers", away: "titans", date: weekend(1), time: "8:00 am", venue: "Yamuna Ground, Pitch A" },
-  { id: 5, home: "warriors", away: "phantoms", date: weekend(1, "sun"), time: "9:00 am", venue: "Knowledge Park Ground 2" },
+  { id: 1, home: "Phantoms", away: "Vipers", date: weekend(0), time: "08:00", venue: "Knowledge Park Ground 2" },
+  { id: 2, home: "Titans", away: "Phoenix", date: weekend(0), time: "12:30", venue: "Knowledge Park Ground 2" },
+  { id: 3, home: "Strikers", away: "Warriors", date: weekend(0, "sun"), time: "08:00", venue: "Yamuna Ground, Pitch A" },
+  { id: 4, home: "Vipers", away: "Titans", date: weekend(1), time: "08:00", venue: "Yamuna Ground, Pitch A" },
+  { id: 5, home: "Warriors", away: "Phantoms", date: weekend(1, "sun"), time: "09:00", venue: "Knowledge Park Ground 2" },
 ];
 
 export const results = [
-  { id: 6, home: "phantoms", away: "titans", date: weekend(-1, "sun"), venue: "Knowledge Park Ground 2", homeScore: "142/6", homeOvers: "20", awayScore: "138/9", awayOvers: "20", winner: "phantoms", margin: 4, by: "runs" },
-  { id: 7, home: "vipers", away: "strikers", date: weekend(-1), venue: "Yamuna Ground, Pitch A", homeScore: "96", homeOvers: "17.2", awayScore: "97/3", awayOvers: "13.4", winner: "strikers", margin: 7, by: "wickets" },
-  { id: 8, home: "phoenix", away: "warriors", date: weekend(-1), venue: "Yamuna Ground, Pitch A", homeScore: "171/5", homeOvers: "20", awayScore: "155/8", awayOvers: "20", winner: "phoenix", margin: 16, by: "runs" },
+  { id: 6, home: "Phantoms", away: "Titans", date: weekend(-1, "sun"), venue: "Knowledge Park Ground 2", homeScore: "142/6", homeOvers: "20", awayScore: "138/9", awayOvers: "20", winner: "Phantoms", margin: 4, by: "runs" },
+  { id: 7, home: "Vipers", away: "Strikers", date: weekend(-1), venue: "Yamuna Ground, Pitch A", homeScore: "96", homeOvers: "17.2", awayScore: "97/3", awayOvers: "13.4", winner: "Strikers", margin: 7, by: "wickets" },
+  { id: 8, home: "Phoenix", away: "Warriors", date: weekend(-1), venue: "Yamuna Ground, Pitch A", homeScore: "171/5", homeOvers: "20", awayScore: "155/8", awayOvers: "20", winner: "Phoenix", margin: 16, by: "runs" },
 ];
 
 const columns = ["name", "team", "state", "matches", "runs", "balls", "fours", "sixes", "highest", "ballsBowled", "conceded", "wickets"];
 export const players = [
-  ["Aman Rawat", "phantoms", "Uttar Pradesh", 6, 284, 196, 27, 13, 78, 12, 21, 0],
-  ["Farhan Qureshi", "vipers", "Delhi", 6, 251, 188, 24, 9, 66, 0, 0, 0],
-  ["Nikhil Bisht", "titans", "Uttarakhand", 5, 238, 151, 18, 16, 91, 60, 88, 3],
-  ["Sandeep Yadav", "phoenix", "Haryana", 6, 219, 171, 21, 7, 58, 114, 139, 8],
-  ["Ishaan Kulkarni", "strikers", "Maharashtra", 6, 207, 164, 22, 5, 61, 0, 0, 0],
-  ["Dev Solanki", "warriors", "Rajasthan", 5, 192, 119, 12, 15, 70, 24, 41, 1],
-  ["Rohan Negi", "phantoms", "Uttarakhand", 6, 176, 149, 16, 4, 49, 126, 134, 9],
-  ["Imran Sheikh", "titans", "Madhya Pradesh", 6, 158, 137, 15, 3, 44, 0, 0, 0],
-  ["Kartik Malhotra", "vipers", "Delhi", 6, 131, 102, 11, 5, 39, 132, 127, 12],
-  ["Yash Thakur", "phoenix", "Uttar Pradesh", 6, 88, 71, 7, 3, 31, 138, 121, 14],
-  ["Vikram Chauhan", "warriors", "Haryana", 5, 64, 58, 5, 2, 22, 120, 143, 11],
-  ["Arjun Pillai", "strikers", "Maharashtra", 6, 41, 44, 3, 1, 17, 144, 118, 10],
-  ["Mohit Saini", "phantoms", "Rajasthan", 6, 27, 31, 2, 0, 11, 141, 152, 13],
-  ["Deepak Rana", "titans", "Uttar Pradesh", 5, 19, 22, 1, 0, 9, 114, 104, 9],
+  ["Aman Rawat", "Phantoms", "Uttar Pradesh", 6, 284, 196, 27, 13, 78, 12, 21, 0],
+  ["Farhan Qureshi", "Vipers", "Delhi", 6, 251, 188, 24, 9, 66, 0, 0, 0],
+  ["Nikhil Bisht", "Titans", "Uttarakhand", 5, 238, 151, 18, 16, 91, 60, 88, 3],
+  ["Sandeep Yadav", "Phoenix", "Haryana", 6, 219, 171, 21, 7, 58, 114, 139, 8],
+  ["Ishaan Kulkarni", "Strikers", "Maharashtra", 6, 207, 164, 22, 5, 61, 0, 0, 0],
+  ["Dev Solanki", "Warriors", "Rajasthan", 5, 192, 119, 12, 15, 70, 24, 41, 1],
+  ["Rohan Negi", "Phantoms", "Uttarakhand", 6, 176, 149, 16, 4, 49, 126, 134, 9],
+  ["Imran Sheikh", "Titans", "Madhya Pradesh", 6, 158, 137, 15, 3, 44, 0, 0, 0],
+  ["Kartik Malhotra", "Vipers", "Delhi", 6, 131, 102, 11, 5, 39, 132, 127, 12],
+  ["Yash Thakur", "Phoenix", "Uttar Pradesh", 6, 88, 71, 7, 3, 31, 138, 121, 14],
+  ["Vikram Chauhan", "Warriors", "Haryana", 5, 64, 58, 5, 2, 22, 120, 143, 11],
+  ["Arjun Pillai", "Strikers", "Maharashtra", 6, 41, 44, 3, 1, 17, 144, 118, 10],
+  ["Mohit Saini", "Phantoms", "Rajasthan", 6, 27, 31, 2, 0, 11, 141, 152, 13],
+  ["Deepak Rana", "Titans", "Uttar Pradesh", 5, 19, 22, 1, 0, 9, 114, 104, 9],
 ].map((row, i) => ({ id: i + 1, ...Object.fromEntries(columns.map((key, k) => [key, row[k]])) }));
 
 // Real players and real stories.

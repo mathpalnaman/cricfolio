@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { boards } from "../data/boards";
-import { players, teams } from "../data/mockData";
 import { useLang } from "../i18n";
 import TeamBadge from "./TeamBadge";
 
@@ -17,28 +16,21 @@ function Plates({ text }) {
   );
 }
 
-export default function Rankings({ board = "runs", filter = () => true, limit }) {
+export default function Rankings({ board = "runs", players }) {
   const { t } = useLang();
-  const { value, show = String, low, unit, note } = boards[board];
-  const bowling = board === "wickets" || board === "tight";
-  const rows = players
-    .filter((p) => (bowling ? p.ballsBowled >= 60 : p.balls >= 40)) // enough balls for the numbers to mean something
-    .sort((a, b) => (value(b) - value(a)) * (low ? -1 : 1))
-    .map((player, i) => ({ player, rank: i + 1 })) // ranked before filtering, so a search keeps the real position
-    .filter(({ player }) => filter(player))
-    .slice(0, limit);
+  const { value, show = String, unit, note } = boards[board];
 
   return (
     <ol className="space-y-2">
-      {rows.map(({ player, rank }) => (
+      {players.map((player) => (
         <motion.li key={player.id} layout transition={{ type: "spring", stiffness: 260, damping: 28 }} className="flex items-center gap-3 rounded bg-board-light py-2.5 pl-3 pr-3 sm:gap-4 sm:pr-4">
-          <span className={`w-7 text-center font-display text-3xl font-extrabold ${rank === 1 ? "text-amber" : "text-white"}`}>{rank}</span>
+          <span className={`w-7 text-center font-display text-3xl font-extrabold ${player.rank === 1 ? "text-amber" : "text-white"}`}>{player.rank}</span>
           <TeamBadge team={player.team} className="h-10" />
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block text-lg font-semibold">{player.name}</span>
             <span className="block text-sm text-white/80">{t(note[0], note[1](player))}</span>
             <span className="hidden text-sm text-white/80 sm:block">
-              {teams[player.team].name}, {t(player.state)}
+              {player.team}, {t(player.state)}
             </span>
           </span>
           <span className="text-center">

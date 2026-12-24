@@ -1,12 +1,16 @@
 import { useState } from "react";
-import { fixtures, results, teams } from "../data/mockData";
 import { useLang } from "../i18n";
+import { useMatches } from "../useServer";
 import MatchRow from "./MatchRow";
 import TeamBadge from "./TeamBadge";
 
 export default function Matches() {
   const { t } = useLang();
-  const [team, setTeam] = useState("");
+  const [chosen, setTeam] = useState("");
+  const { coming, played: results, sample } = useMatches();
+  // shortcut: one chip per team, use a dropdown when there are more than about twenty
+  const teams = [...new Set([...coming, ...results].flatMap((match) => [match.home, match.away]))].sort();
+  const team = teams.includes(chosen) ? chosen : ""; // the sample teams go away when real ones arrive
   const played = (match) => !team || match.home === team || match.away === team;
 
   const list = (title, matches) => (
@@ -19,7 +23,7 @@ export default function Matches() {
           ))}
         </ul>
       ) : (
-        <p className="border-y border-line py-6 text-soft">{t("Nothing for {team} here.", { team: teams[team].name })}</p>
+        <p className="border-y border-line py-6 text-soft">{team ? t("Nothing for {team} here.", { team }) : t("Nothing here yet.")}</p>
       )}
     </section>
   );
@@ -27,19 +31,19 @@ export default function Matches() {
   return (
     <div className="wrap max-w-4xl py-10">
       <h1 className="title">{t("Matches")}</h1>
-      <p className="mt-2 text-soft">{t("Sample matches, until real ones are connected.")}</p>
+      {sample && <p className="mt-2 text-soft">{t("Sample matches, until organisers add real ones.")}</p>}
       <div role="group" aria-label={t("Team")} className="chips mt-6">
         <button type="button" aria-pressed={!team} onClick={() => setTeam("")} className={`chip ${team ? "border-line hover:border-ink" : "border-ink bg-amber"}`}>
           {t("All teams")}
         </button>
-        {Object.entries(teams).map(([key, { name }]) => (
-          <button key={key} type="button" aria-pressed={team === key} onClick={() => setTeam(key)} className={`chip ${team === key ? "border-ink bg-amber" : "border-line hover:border-ink"}`}>
-            <TeamBadge team={key} className="-ml-1 h-7" />
+        {teams.map((name) => (
+          <button key={name} type="button" aria-pressed={team === name} onClick={() => setTeam(name)} className={`chip ${team === name ? "border-ink bg-amber" : "border-line hover:border-ink"}`}>
+            <TeamBadge team={name} className="-ml-1 h-7" />
             {name}
           </button>
         ))}
       </div>
-      {list(t("Coming up"), fixtures.filter(played))}
+      {list(t("Coming up"), coming.filter(played))}
       {list(t("Results"), results.filter(played))}
     </div>
   );

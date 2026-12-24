@@ -16,5 +16,6 @@ test("every line of text has Hindi, with the same blanks to fill", () => {
 
 test("no Hindi is left over from removed text", () => {
   const built = ["Tennis ball", "Leather ball"]; // put together in the code
-  assert.deepEqual(Object.keys(hi).filter((line) => !built.includes(line) && !code.includes(`"${line}"`) && !new RegExp(`\\b${line}:`).test(code)), []);
+  const server = Object.keys(hi).slice(Object.keys(hi).indexOf("Tournament not found"), Object.keys(hi).indexOf("About CricFolio")); // the backend's own messages
+  assert.deepEqual(Object.keys(hi).filter((line) => !built.includes(line) && !server.includes(line) && !code.includes(`"${line}"`) && !new RegExp(`\\b${line}:`).test(code)), []);
 });

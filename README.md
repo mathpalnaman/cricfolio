@@ -17,9 +17,9 @@ Live: https://cricket-gules.vercel.app
 
 - Tournaments and contact messages use the backend. If it is asleep or down, the site shows sample tournaments and says so.
 - A tournament hosted while the backend is down is saved in your browser only.
-- Player entries go through WhatsApp and are kept in your browser. The backend has no endpoint for them yet.
-- The organiser's number is sent as the last line of the rules, because the backend has no column for it (see `src/api.js`).
-- Matches and rankings are sample data in `src/data/mockData.js`.
+- There are no accounts. Hosting a tournament gives a private link to `/#/tournaments/<id>/manage`, where the organiser sees entries, adds matches and enters results. A lost link cannot be recovered.
+- Player entries go to the backend, and can also be sent on WhatsApp. Tournaments from before the private link take entries on WhatsApp only.
+- Matches and rankings come from the backend. Until there are real ones, the samples in `src/data/mockData.js` are shown and labelled.
 
 ## Good to know
 

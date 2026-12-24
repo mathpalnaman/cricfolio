@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { teams } from "../data/mockData";
 
 const patterns = {
@@ -7,10 +8,17 @@ const patterns = {
   sash: <path d="M0 2 40 34v13L0 15z" />,
 };
 
+/** The sample teams have their own colours. Any other name always gets the same ones of theirs. */
+function look(team) {
+  if (Object.hasOwn(teams, team)) return teams[team];
+  const all = Object.values(teams);
+  return all[[...team.toLowerCase()].reduce((sum, letter) => sum + letter.codePointAt(0), 0) % all.length];
+}
+
 /** Shield in the team's colours. */
 export default function TeamBadge({ team, className = "h-12" }) {
-  const { name, color, second, pattern } = teams[team];
-  const clip = `shield-${team}`;
+  const { color, second, pattern } = look(team);
+  const clip = useId();
   return (
     <svg viewBox="0 0 40 48" className={`w-auto shrink-0 ${className}`} aria-hidden="true">
       <clipPath id={clip}>
@@ -22,7 +30,7 @@ export default function TeamBadge({ team, className = "h-12" }) {
         <circle cx="20" cy="22" r="11" fill={color} />
       </g>
       <text x="20" y="28" textAnchor="middle" fill="#fff" fontFamily="Barlow Condensed" fontWeight="800" fontSize="17">
-        {name[0]}
+        {[...team][0].toUpperCase()}
       </text>
       <path d="M2 3h36v22c0 11-8 17-18 21C10 42 2 36 2 25z" fill="none" stroke="#1f2328" strokeWidth="2" />
     </svg>

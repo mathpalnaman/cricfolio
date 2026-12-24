@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { createTournament } from "../api";
-import { saveTournament } from "../storage";
+import { saveKey, saveTournament } from "../storage";
 import { addLiveTournament } from "../useTournaments";
 import { formats } from "../data/mockData";
 import states from "../data/states";
@@ -102,10 +102,13 @@ export default function TournamentForm() {
     setSending(true);
     setErrors({});
     let id;
+    let key;
     try {
       const created = await createTournament(form, banner?.file);
-      addLiveTournament(created);
-      id = created.id;
+      addLiveTournament(created.tournament);
+      id = created.tournament.id;
+      key = created.key;
+      saveKey(id, key);
     } catch (error) {
       if (!error.offline) {
         setErrors({ submit: t(error.message) });
@@ -133,7 +136,7 @@ export default function TournamentForm() {
         return setSending(false);
       }
     }
-    navigate(`/tournaments/${id}`, { state: { hosted: true } });
+    navigate(`/tournaments/${id}`, { state: { hosted: true, key } });
   };
 
   const submit = (e) => {

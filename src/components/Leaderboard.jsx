@@ -1,24 +1,24 @@
 import { useState } from "react";
 import { boards } from "../data/boards";
-import { players } from "../data/mockData";
 import { useLang } from "../i18n";
+import { useRankings } from "../useServer";
 import Rankings from "./Rankings";
 import Umpire from "./Umpire";
-
-const states = [...new Set(players.map((p) => p.state))].sort();
 
 export default function Leaderboard() {
   const { t } = useLang();
   const [board, setBoard] = useState("runs");
   const [name, setName] = useState("");
   const [state, setState] = useState("");
+  const { players, sample } = useRankings(board);
+  const states = [...new Set([...players.map((p) => p.state), ...(state ? [state] : [])])].sort();
   const matches = (player) => player.name.toLowerCase().includes(name.trim().toLowerCase()) && (!state || player.state === state);
 
   return (
     <div className="on-dark min-h-full bg-board py-10 text-white">
       <div className="wrap max-w-4xl">
         <h1 className="title">{t("Rankings")}</h1>
-        <p className="mt-2 text-white/80">{t("Made-up players and numbers for now, to show how it works.")}</p>
+        {sample && <p className="mt-2 text-white/80">{t("Made-up players and numbers for now, to show how it works.")}</p>}
 
         <div role="group" aria-label={t("Show")} className="chips mt-6">
           {Object.entries(boards).map(([id, { label }]) => (
@@ -40,11 +40,11 @@ export default function Leaderboard() {
         </div>
 
         <p className="mb-2 text-right font-semibold first-letter:uppercase">{t(boards[board].unit)}</p>
-        <Rankings board={board} filter={matches} />
+        <Rankings board={board} players={players.filter(matches)} />
         {!players.some(matches) && (
           <div role="status" className="flex items-center gap-4">
             <Umpire signal="wide" className="h-32" />
-            <p className="text-lg">{t("Wide! No player matches that.")}</p>
+            <p className="text-lg">{players.length ? t("Wide! No player matches that.") : t("Not enough matches for this list yet.")}</p>
           </div>
         )}
       </div>

@@ -5,7 +5,7 @@ const parts = [
   { title: "Play", to: "/tournaments", text: "Tap your city, pick a tournament, and send your entry on WhatsApp." },
   { title: "Host", to: "/host", text: "List your own tournament in four short steps." },
   { title: "Your player card", to: "/playerform", text: "Add your name and photo, and share the card with your team." },
-  { title: "Matches and rankings", to: "/leaderboard", text: "Sample data for now, so you can see how it will look." },
+  { title: "Matches and rankings", to: "/leaderboard", text: "Fixtures, results and rankings, added by the organisers." },
 ];
 
 export default function About() {
